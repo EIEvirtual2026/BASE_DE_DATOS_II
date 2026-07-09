@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen · Bases de Datos II</title>
+<style>
+  :root{
+    --navy-deep:#0d1b2e;
+    --navy:#16283f;
+    --navy-soft:#22405f;
+    --paper:#eef1f0;
+    --gold:#b8922f;
+    --gold-bright:#d9b34f;
+    --ink:#1b1f24;
+    --ok:#2f7d5e;
+    --bad:#a4362f;
+    --line:rgba(255,255,255,0.12);
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1c3252 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #0f2138 0%, transparent 55%),
+      var(--navy-deep);
+    color:var(--paper);
+    font-family:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .app-shell{
+    max-width:880px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+
+  /* ---------- Encabezado ---------- */
+  .letterhead{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    border-bottom:2px solid var(--gold);
+    padding-bottom:18px;
+    margin-bottom:28px;
+  }
+  .seal{
+    width:56px;height:56px;flex:0 0 auto;
+    border-radius:50%;
+    border:2px solid var(--gold-bright);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Trebuchet MS",sans-serif;
+    font-weight:700;
+    font-size:.72rem;
+    letter-spacing:.03em;
+    color:var(--gold-bright);
+    background:radial-gradient(circle at 35% 30%, #24405f, #101f33 75%);
+  }
+  .letterhead h1{
+    margin:0;
+    font-size:1.55rem;
+    letter-spacing:.02em;
+    font-weight:700;
+    color:#fff;
+  }
+  .letterhead p{
+    margin:2px 0 0;
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold-bright);
+  }
+
+  /* ---------- Pantalla de inicio ---------- */
+  .intro-card{
+    background:var(--navy);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px 30px;
+  }
+  .intro-card h2{
+    font-family:"Trebuchet MS",sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    font-size:.85rem;
+    color:var(--gold-bright);
+    margin-top:0;
+  }
+  .intro-card ul{padding-left:20px; margin:14px 0 22px;}
+  .intro-card li{margin-bottom:8px;}
+  .intro-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin:20px 0 26px;
+    font-family:"Trebuchet MS",sans-serif;
+  }
+  .intro-stat{
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:14px 16px;
+  }
+  .intro-stat .num{
+    font-family:Georgia,serif;
+    font-size:1.6rem;
+    color:var(--gold-bright);
+    display:block;
+  }
+  .intro-stat .lbl{font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; opacity:.85;}
+
+  /* ---------- Botones ---------- */
+  .btn{
+    font-family:"Trebuchet MS",sans-serif;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    font-size:.78rem;
+    font-weight:700;
+    border:1px solid var(--gold);
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color:#20140a;
+    padding:12px 26px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px); box-shadow:0 6px 16px rgba(217,179,79,.28);}
+  .btn:active{transform:translateY(0);}
+  .btn.secondary{
+    background:transparent;
+    color:var(--paper);
+    border-color:var(--line);
+  }
+  .btn.secondary:hover{border-color:var(--gold-bright); box-shadow:none;}
+  .btn:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
+
+  /* ---------- Barra de progreso ---------- */
+  .progress-wrap{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.75rem;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--gold-bright);
+    margin-bottom:18px;
+  }
+  .progress-track{
+    flex:1;
+    height:5px;
+    background:rgba(255,255,255,.08);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--gold), var(--gold-bright));
+    width:0%;
+    transition:width .25s ease;
+  }
+
+  /* ---------- Tarjeta de pregunta ---------- */
+  .question-card{
+    background:var(--navy);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:26px 28px 22px;
+    min-height:360px;
+    display:flex;
+    flex-direction:column;
+  }
+  .q-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .q-tag{
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.68rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--gold-bright);
+    border:1px solid var(--gold);
+    padding:3px 9px;
+    border-radius:20px;
+  }
+  .q-num{
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.75rem;
+    opacity:.7;
+  }
+  .q-text{
+    font-size:1.14rem;
+    line-height:1.5;
+    margin:10px 0 20px;
+    white-space:pre-line;
+    color:#fff;
+  }
+  .q-hint{
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.72rem;
+    color:var(--gold-bright);
+    margin:-12px 0 16px;
+    opacity:.85;
+  }
+
+  .opciones{list-style:none; margin:0; padding:0;}
+  .opcion{
+    border:1px solid var(--line);
+    border-radius:4px;
+    margin-bottom:10px;
+    background:rgba(255,255,255,.02);
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .opcion:hover{border-color:var(--gold);}
+  .opcion label{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:12px 16px;
+    cursor:pointer;
+    font-size:1rem;
+  }
+  .opcion input{
+    margin-top:4px;
+    accent-color:var(--gold-bright);
+    width:16px;height:16px;
+    flex:0 0 auto;
+  }
+  .opcion.selected{
+    border-color:var(--gold-bright);
+    background:rgba(217,179,79,.09);
+  }
+
+  /* Estados de corrección (pantalla de revisión) */
+  .opcion.correct{border-color:var(--ok); background:rgba(47,125,94,.16);}
+  .opcion.incorrect{border-color:var(--bad); background:rgba(164,54,47,.16);}
+  .mark{
+    margin-left:auto;
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.7rem;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:2px 8px;
+    border-radius:20px;
+  }
+  .mark.ok{color:#bdeed4; background:rgba(47,125,94,.35);}
+  .mark.no{color:#f3c9c6; background:rgba(164,54,47,.35);}
+
+  /* ---------- Navegación inferior ---------- */
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:22px;
+    gap:12px;
+  }
+  .nav-row .center-note{
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.72rem;
+    opacity:.65;
+    text-align:center;
+    flex:1;
+  }
+
+  /* ---------- Mapa de preguntas ---------- */
+  .qmap{
+    display:grid;
+    grid-template-columns:repeat(10, 1fr);
+    gap:6px;
+    margin:22px 0 0;
+  }
+  .qmap button{
+    aspect-ratio:1;
+    border-radius:3px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.03);
+    color:var(--paper);
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.72rem;
+    cursor:pointer;
+  }
+  .qmap button.answered{border-color:var(--gold); background:rgba(184,146,47,.22);}
+  .qmap button.current{outline:2px solid var(--gold-bright); outline-offset:1px;}
+  .qmap button.correct{border-color:var(--ok); background:rgba(47,125,94,.3);}
+  .qmap button.incorrect{border-color:var(--bad); background:rgba(164,54,47,.3);}
+
+  /* ---------- Resultados ---------- */
+  .score-hero{
+    text-align:center;
+    padding:30px 10px 10px;
+  }
+  .score-hero .big{
+    font-size:3.4rem;
+    color:var(--gold-bright);
+    font-weight:700;
+    line-height:1;
+  }
+  .score-hero .of{
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.85rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    opacity:.8;
+    margin-top:6px;
+  }
+  .breakdown{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin:24px 0;
+    font-family:"Trebuchet MS",sans-serif;
+  }
+  .breakdown .box{
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:14px 16px;
+  }
+  .breakdown .box .n{font-size:1.5rem; color:var(--gold-bright); display:block;}
+  .breakdown .box .l{font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; opacity:.85;}
+
+  footer.hint{
+    text-align:center;
+    font-family:"Trebuchet MS",sans-serif;
+    font-size:.7rem;
+    opacity:.5;
+    margin-top:34px;
+    letter-spacing:.04em;
+  }
+
+  .hidden{display:none !important;}
+
+  @media (max-width:560px){
+    .qmap{grid-template-columns:repeat(8,1fr);}
+    .intro-grid{grid-template-columns:1fr 1fr;}
+    .letterhead h1{font-size:1.25rem;}
+    .question-card{padding:20px 18px 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="letterhead">
+    <div class="seal">EPSST</div>
+    <div>
+      <h1>Examen · Bases de Datos II</h1>
+      <p>Escuela de Perfeccionamiento de Sofs. y Sgtos. Tgrafos.</p>
+    </div>
+  </div>
+
+  <!-- ============ PANTALLA DE INICIO ============ -->
+  <section id="pantalla-inicio">
+    <div class="intro-card">
+      <h2>Instrucciones</h2>
+      <ul>
+        <li><strong>Preguntas 1 a 25:</strong> selección simple, 4 opciones. Marque solo una respuesta.</li>
+        <li><strong>Preguntas 26 a 50:</strong> selección múltiple, 5 opciones, <strong>2 son correctas</strong>. El sistema le permitirá marcar como máximo 2 casillas por pregunta.</li>
+        <li>Puede navegar libremente entre preguntas antes de calificar.</li>
+        <li>Al finalizar, presione <em>Calificar examen</em> para ver su puntaje y la revisión detallada.</li>
+      </ul>
+
+      <div class="intro-grid">
+        <div class="intro-stat"><span class="num">50</span><span class="lbl">Preguntas totales</span></div>
+        <div class="intro-stat"><span class="num">25</span><span class="lbl">Selección simple</span></div>
+        <div class="intro-stat"><span class="num">25</span><span class="lbl">Selección múltiple</span></div>
+        <div class="intro-stat"><span class="num">100</span><span class="lbl">Puntos posibles</span></div>
+      </div>
+
+      <button class="btn" id="btn-empezar">Comenzar examen</button>
+    </div>
+  </section>
+
+  <!-- ============ PANTALLA DE EXAMEN ============ -->
+  <section id="pantalla-examen" class="hidden">
+    <div class="progress-wrap">
+      <span id="progreso-texto">Pregunta 1 / 50</span>
+      <div class="progress-track"><div class="progress-fill" id="progreso-fill"></div></div>
+      <span id="progreso-respondidas">0 respondidas</span>
+    </div>
+
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-tag" id="q-tipo">Selección simple</span>
+        <span class="q-num" id="q-index"></span>
+      </div>
+      <div class="q-hint hidden" id="q-hint">Seleccione exactamente 2 opciones.</div>
+      <div class="q-text" id="q-texto"></div>
+      <ul class="opciones" id="q-opciones"></ul>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn secondary" id="btn-anterior">‹ Anterior</button>
+      <span class="center-note" id="nav-note"></span>
+      <button class="btn secondary" id="btn-siguiente">Siguiente ›</button>
+    </div>
+
+    <div class="qmap" id="mapa-preguntas"></div>
+
+    <div class="nav-row" style="margin-top:26px; justify-content:center;">
+      <button class="btn" id="btn-calificar">Calificar examen</button>
+    </div>
+  </section>
+
+  <!-- ============ PANTALLA DE RESULTADOS ============ -->
+  <section id="pantalla-resultados" class="hidden">
+    <div class="intro-card">
+      <div class="score-hero">
+        <div class="big" id="res-puntaje">0/50</div>
+        <div class="of" id="res-porcentaje">0% de aciertos</div>
+      </div>
+      <div class="breakdown">
+        <div class="box"><span class="n" id="res-simples">0/25</span><span class="l">Selección simple</span></div>
+        <div class="box"><span class="n" id="res-multiples">0/25</span><span class="l">Selección múltiple</span></div>
+      </div>
+      <div class="nav-row" style="justify-content:center; gap:16px;">
+        <button class="btn secondary" id="btn-revisar">Revisar respuestas</button>
+        <button class="btn" id="btn-reiniciar">Reiniciar examen</button>
+      </div>
+    </div>
+
+    <div id="revision-wrap" class="hidden" style="margin-top:26px;"></div>
+  </section>
+
+  <footer class="hint">Basado en el texto «Bases de Datos II» — EPSST · Uso académico</footer>
+</div>
+
+<script>
+/* =====================================================================
+   DATOS DEL EXAMEN
+   correctas: índices (0-based) de la(s) opción(es) correcta(s)
+   multiple: true => selección múltiple (2 correctas de 5)
+   ===================================================================== */
+const examenData = [
+	{ pregunta: "1. Según el texto, ¿qué es una base de datos?", opciones: ["Un programa que solo permite consultar información", "Un conjunto de datos almacenados sistemáticamente para su posterior uso, seleccionados bajo un criterio o contexto específico", "Un dispositivo físico de almacenamiento", "Un lenguaje de programación para manejar archivos"], correctas: [1] },
+	{ pregunta: "2. El texto utiliza un ejemplo práctico para explicar el concepto de base de datos. ¿Cuál es?", opciones: ["Una hoja de cálculo", "Un archivo de texto", "Una biblioteca que clasifica y almacena libros según su especie o temática", "Un servidor de correo electrónico"], correctas: [2] },
+	{ pregunta: "3. ¿Qué es un SGBD según el documento?", opciones: ["Un lenguaje de consulta estructurado", "Un sistema computarizado para guardar registros, que permite almacenar y recuperar/actualizar información", "Un tipo de hardware especializado", "Una hoja de cálculo avanzada"], correctas: [1] },
+	{ pregunta: "4. Según el texto, la información geográfica tiene tres atributos fundamentales. ¿Cuáles son?", opciones: ["Numérico, alfabético y binario", "Espacial, temático y temporal", "Lógico, físico y conceptual", "Interno, externo y conceptual"], correctas: [1] },
+	{ pregunta: "5. ¿Cómo define el texto a un esquema de base de datos?", opciones: ["Un programa ejecutable", "La representación lógica de una información que es parte de una base de datos", "Un archivo físico de configuración", "Un manual de usuario del SGBD"], correctas: [1] },
+	{ pregunta: "6. ¿Cuáles son los dos esquemas de base de datos mencionados en el Capítulo I?", opciones: ["Interno y externo", "Lógico y físico", "Conceptual y digital", "Relacional y jerárquico"], correctas: [1] },
+	{ pregunta: "7. Dentro de las fases para realizar un esquema de base de datos, ¿cuál es la primera mencionada en el texto?", opciones: ["Normalización", "Relaciones entre entidades", "Análisis de los requisitos", "Estructura"], correctas: [2] },
+	{ pregunta: "8. ¿Cuál es una limitación propia del modelo jerárquico según el texto?", opciones: ["Permite relaciones N:M sin restricciones", "Un segmento hijo no puede tener más de un padre", "No requiere clave primaria", "Se representa únicamente con tablas bidimensionales"], correctas: [1] },
+	{ pregunta: "9. En el modelo en red, a diferencia del modelo jerárquico:", opciones: ["No se pueden representar relaciones 1:M", "Un hijo puede tener varios padres", "No existen nodos ni elementos", "Solo se puede acceder desde el nodo raíz"], correctas: [1] },
+	{ pregunta: "10. ¿Cuál es la principal característica del modelo relacional según el texto?", opciones: ["Utiliza árboles invertidos para representar los datos", "Utiliza tablas bidimensionales para la representación lógica de los datos y sus relaciones", "Utiliza únicamente punteros físicos entre registros", "No permite ampliar el esquema conceptual"], correctas: [1] },
+	{ pregunta: "11. Según el documento, ¿quién introdujo el modelo entidad-relación y en qué año?", opciones: ["E. F. Codd, en 1970", "Peter Chan, en 1976", "Bill Gates, en 1980", "IBM, en 1965"], correctas: [1] },
+	{ pregunta: "12. ¿Cómo se define una entidad en el modelo E-R?", opciones: ["Una correspondencia entre dos tablas", "Cualquier tipo de objeto o concepto sobre el que se recoge información", "Un valor calculado a partir de otros atributos", "Un identificador único de una tabla"], correctas: [1] },
+	{ pregunta: "13. Según el texto, una entidad débil es aquella que:", opciones: ["No puede existir sin participar en la relación, es decir, no puede identificarse unívocamente solo por sus atributos", "Tiene siempre más de un identificador", "Nunca participa en relaciones", "Se representa con un rectángulo simple"], correctas: [0] },
+	{ pregunta: "14. ¿Cómo se representa gráficamente una relación (interrelación) en el modelo E-R?", opciones: ["Mediante un rectángulo", "Mediante un rombo", "Mediante un óvalo", "Mediante una línea punteada"], correctas: [1] },
+	{ pregunta: "15. El grado de una relación se refiere a:", opciones: ["La cantidad de atributos que tiene la entidad", "El número de participantes (entidades) que intervienen en la relación", "El número de tuplas que contiene la tabla", "El nivel de normalización alcanzado"], correctas: [1] },
+	{ pregunta: "16. Según el texto, un atributo es:", opciones: ["Una tabla que almacena datos", "Una característica de interés o un hecho sobre una entidad o una relación", "Un identificador exclusivo de las relaciones", "Un tipo de base de datos jerárquica"], correctas: [1] },
+	{ pregunta: "17. Un atributo compuesto se diferencia de uno simple porque:", opciones: ["Nunca puede representarse gráficamente", "Tiene varios componentes, cada uno con significado propio", "Solo puede pertenecer a una relación", "No puede tener valores nulos"], correctas: [1] },
+	{ pregunta: "18. ¿Qué condición debe cumplir un identificador de una entidad?", opciones: ["Puede repetirse en dos ocurrencias distintas de la entidad", "No pueden existir dos ocurrencias de la entidad con el mismo valor del identificador", "Debe estar compuesto siempre por más de tres atributos", "Solo puede aplicarse a entidades débiles"], correctas: [1] },
+	{ pregunta: "19. Una jerarquía de generalización es total cuando:", opciones: ["Ninguna ocurrencia de la entidad genérica corresponde a alguna subentidad", "Cada ocurrencia de la entidad genérica corresponde al menos con una ocurrencia de alguna subentidad", "Existen dos entidades padre para una misma entidad hijo", "Todas las subentidades comparten el mismo identificador"], correctas: [1] },
+	{ pregunta: "20. Ejemplo del texto: \"Una factura se emite a una persona y solo una, pero una persona puede tener varias facturas emitidas a su nombre.\" Esto corresponde a una relación:", opciones: ["1:1", "1:N", "N:M", "Recursiva"], correctas: [1] },
+	{ pregunta: "21. Según el texto, la clave primaria es:", opciones: ["Cualquier atributo que tenga valores nulos", "Una clave candidata elegida por el diseñador de la base de datos para identificar unívocamente las entidades", "Un atributo multivaluado", "Un atributo que solo existe en las relaciones, no en las entidades"], correctas: [1] },
+	{ pregunta: "22. ¿Qué es una superclave según el texto?", opciones: ["Un atributo que nunca puede combinarse con otros", "Un subconjunto de atributos que permite distinguir unívocamente cada una de las entidades de un conjunto de entidades", "Una clave que identifica exclusivamente relaciones N:M", "Un tipo de índice físico"], correctas: [1] },
+	{ pregunta: "23. La restricción de integridad de entidad establece que:", opciones: ["Ningún valor de llave primaria puede ser nulo", "Toda llave foránea debe ser nula", "Las tablas no pueden tener más de una clave candidata", "Los atributos derivados deben eliminarse del esquema"], correctas: [0] },
+	{ pregunta: "24. La restricción de integridad referencial se utiliza para:", opciones: ["Eliminar atributos multivaluados", "Mantener la consistencia entre tuplas de dos relaciones que se referencian entre sí", "Definir el grado de una relación", "Determinar el dominio de un atributo"], correctas: [1] },
+	{ pregunta: "25. Según el texto, ¿cuál es uno de los principales objetivos de la normalización?", opciones: ["Aumentar la redundancia de la información", "Controlar la redundancia de la información y mantener la consistencia de los datos", "Eliminar la clave primaria de las tablas", "Incrementar el número de celdas vacías en las tablas"], correctas: [1] },
+
+	{ pregunta: "26. Según el texto, ¿cuáles son atributos fundamentales de la información geográfica en una base de datos?", multiple:true, opciones: ["Espacial", "Temático", "Financiero", "Recursivo", "Normalizado"], correctas: [0, 1] },
+	{ pregunta: "27. ¿Cuáles son ventajas que ofrece un SGBD frente a un programa de hoja de cálculo, según el texto?", multiple:true, opciones: ["El almacenamiento y el programa que gestiona los datos son independientes del programa cliente", "Permite el acceso concurrente de múltiples usuarios garantizando ausencia de problemas de integridad", "Elimina por completo la necesidad de tablas", "No requiere programa servidor", "Prohíbe cualquier tipo de consulta compleja"], correctas: [0, 1] },
+	{ pregunta: "28. Según el Capítulo I, los esquemas de base de datos pueden clasificarse en:", multiple:true, opciones: ["Lógico", "Físico", "Digital", "Temporal", "Recursivo"], correctas: [0, 1] },
+	{ pregunta: "29. Según el texto, ¿cuáles son fases que se deben tomar en cuenta al realizar el esquema de una base de datos?", multiple:true, opciones: ["Análisis de los requisitos", "Estructura", "Compilación del software", "Instalación del hardware", "Configuración de antivirus"], correctas: [0, 1] },
+	{ pregunta: "30. ¿Cuáles de los siguientes son tipos de correspondencia de cardinalidades mencionados en el texto?", multiple:true, opciones: ["Uno a uno", "Varios a varios", "Cero a cero", "Infinito a uno", "Nulo a nulo"], correctas: [0, 1] },
+	{ pregunta: "31. Según el modelo E-R, las entidades pueden clasificarse en:", multiple:true, opciones: ["Tangibles", "Intangibles", "Recursivas", "Normalizadas", "Redundantes"], correctas: [0, 1] },
+	{ pregunta: "32. Según el texto, ¿cuáles son tipos de claves dentro de los conjuntos de entidades?", multiple:true, opciones: ["Superclave", "Clave candidata", "Clave foránea múltiple", "Clave temporal", "Clave espacial"], correctas: [0, 1] },
+	{ pregunta: "33. ¿Cuáles de las siguientes son reglas de Codd mencionadas en el texto para un sistema verdaderamente relacional?", multiple:true, opciones: ["La regla de la información (toda la información se representa por valores en tablas)", "La regla del acceso garantizado", "La regla de la eliminación de claves primarias", "La regla de la prohibición de valores nulos", "La regla de la reducción de tablas"], correctas: [0, 1] },
+	{ pregunta: "34. Según el texto, ¿cuáles son formas normales mencionadas dentro del proceso de normalización?", multiple:true, opciones: ["Primera forma normal (1FN)", "Forma normal de Boyce-Codd (FNBC)", "Forma normal geográfica", "Forma normal espacial", "Forma normal temporal"], correctas: [0, 1] },
+	{ pregunta: "35. Según el texto, ¿cuáles son razones por las que se lleva a cabo la normalización?", multiple:true, opciones: ["Estructurar los datos de forma que se representen las relaciones pertinentes entre ellos", "Simplificar el mantenimiento de los datos actualizándolos, insertándolos y borrándolos", "Incrementar la redundancia de la información", "Eliminar completamente las claves primarias", "Aumentar las celdas vacías en las tablas"], correctas: [0, 1] },
+	{ pregunta: "36. El modelo entidad-relación extendido incorporó, además de entidad, relación y atributo, los siguientes conceptos:", multiple:true, opciones: ["Atributos compuestos", "Jerarquías de generalización", "Índices espaciales", "Geodatabases", "Feature classes"], correctas: [0, 1] },
+	{ pregunta: "37. Según el texto, ¿cuáles son operaciones de actualización que se pueden realizar sobre una base de datos relacional?", multiple:true, opciones: ["Insert", "Delete", "Compilar", "Indexar", "Renderizar"], correctas: [0, 1] },
+	{ pregunta: "38. Respecto a las restricciones de participación de una entidad en una relación, el texto menciona:", multiple:true, opciones: ["Participación total", "Participación parcial", "Participación espacial", "Participación temporal", "Participación recursiva absoluta"], correctas: [0, 1] },
+	{ pregunta: "39. Según el texto, ¿cuáles son ejemplos de dependencia de cardinalidad binaria entre conjuntos de entidades A y B?", multiple:true, opciones: ["Uno a varios", "Varios a uno", "Cero a infinito", "Nulo a foráneo", "Espacial a temático"], correctas: [0, 1] },
+	{ pregunta: "40. Según el capítulo de bases de datos geoespaciales, ¿cuáles son elementos clave para representar el contenido del diseño de una geodatabase?", multiple:true, opciones: ["Datasets", "Dominios", "Feature Dataset físico exclusivo", "Lenguajes de programación orientados a objetos", "Sistemas operativos"], correctas: [0, 1] },
+	{ pregunta: "41. Según el texto, ¿qué tipos de manejadores de bases de datos utilizan los Sistemas de Información Geográfica (SIG)?", multiple:true, opciones: ["Relacional (RDBMS)", "De Objetos (ODBMS)", "Jerárquico puro", "De red puro", "No relacional NoSQL"], correctas: [0, 1] },
+	{ pregunta: "42. Según el texto, las reglas de integridad básicas del modelo relacional son:", multiple:true, opciones: ["Ningún componente de una clave primaria puede tener valores en blanco o nulos", "Para cada valor de clave foránea deberá existir un valor de clave primaria concordante", "Todos los atributos deben ser multivaluados", "Las tablas no pueden tener filas duplicadas bajo ninguna circunstancia", "Toda relación debe tener exactamente tres atributos"], correctas: [0, 1] },
+	{ pregunta: "43. Según el texto, ¿qué tipos de atributos existen en función de la cantidad de valores que pueden tomar?", multiple:true, opciones: ["Atributos de valor simple (monovalentes)", "Atributos multivalorados (polivalentes)", "Atributos jerárquicos", "Atributos espaciales exclusivos", "Atributos de red"], correctas: [0, 1] },
+	{ pregunta: "44. Dentro de la técnica de modelado de datos con diagramas entidad-relación, el texto indica que se deben identificar:", multiple:true, opciones: ["Los sustantivos, como posibles entidades o atributos", "Los verbos, como posibles relaciones", "Los adjetivos, como posibles claves foráneas", "Los artículos, como posibles dominios", "Las preposiciones, como posibles atributos derivados"], correctas: [0, 1] },
+	{ pregunta: "45. Según el texto, las generaciones de DBMS mencionadas incluyen:", multiple:true, opciones: ["Primera generación, basada en el modelo de red y el modelo jerárquico", "Segunda generación, representada por el modelo relacional", "Generación geoespacial exclusiva", "Generación basada únicamente en hojas de cálculo", "Generación sin sistemas gestores de bases de datos"], correctas: [0, 1] },
+	{ pregunta: "46. El modelo relacional, según el texto, tiene que ver con varios aspectos de los datos. ¿Cuáles de los siguientes son mencionados explícitamente?", multiple:true, opciones: ["Estructura de datos", "Integridad de datos", "Velocidad de procesamiento", "Capacidad de almacenamiento físico", "Compatibilidad con hojas de cálculo"], correctas: [0, 1] },
+	{ pregunta: "47. Según el texto, ¿cuáles son problemas que se originan por el uso de archivos tradicionales (sin un sistema de bases de datos)?", multiple:true, opciones: ["Redundancia e inconsistencia de datos", "Dificultad para tener acceso a los datos", "Reducción automática de costos de almacenamiento", "Eliminación automática de anomalías de actualización", "Aumento garantizado de la seguridad sin configuración adicional"], correctas: [0, 1] },
+	{ pregunta: "48. Según el texto, dentro de la estructura interna de una geodatabase se encuentran:", multiple:true, opciones: ["Los Feature Classes", "Los Feature Dataset", "Los diagramas de flujo de datos exclusivos", "Los manuales de usuario del SIG", "Las hojas de cálculo integradas"], correctas: [0, 1] },
+	{ pregunta: "49. Según el texto, ¿cuáles son parte de la terminología relacional equivalente?", multiple:true, opciones: ["Relación = tabla o archivo", "Tupla = registro, fila o renglón", "Atributo = base de datos completa", "Clave = sistema operativo", "Dominio = interfaz gráfica"], correctas: [0, 1] },
+	{ pregunta: "50. Según el texto, ¿cuáles son beneficios de trabajar con un GEODATABASE?", multiple:true, opciones: ["Gestión de datos centralizada", "Edición multiusuario", "Eliminación total de la necesidad de un DBMS", "Prohibición de sesiones de edición largas", "Incompatibilidad total con manejadores de bases de datos estándar"], correctas: [0, 1] }
+];
+
+/* =====================================================================
+   ESTADO Y LÓGICA
+   ===================================================================== */
+const state = {
+  actual: 0,
+  respuestas: new Array(examenData.length).fill(null).map(() => []), // array de índices seleccionados por pregunta
+  finalizado: false
+};
+
+const el = {
+  inicio: document.getElementById('pantalla-inicio'),
+  examen: document.getElementById('pantalla-examen'),
+  resultados: document.getElementById('pantalla-resultados'),
+  btnEmpezar: document.getElementById('btn-empezar'),
+  progresoTexto: document.getElementById('progreso-texto'),
+  progresoFill: document.getElementById('progreso-fill'),
+  progresoResp: document.getElementById('progreso-respondidas'),
+  qTipo: document.getElementById('q-tipo'),
+  qIndex: document.getElementById('q-index'),
+  qHint: document.getElementById('q-hint'),
+  qTexto: document.getElementById('q-texto'),
+  qOpciones: document.getElementById('q-opciones'),
+  btnAnterior: document.getElementById('btn-anterior'),
+  btnSiguiente: document.getElementById('btn-siguiente'),
+  navNote: document.getElementById('nav-note'),
+  mapa: document.getElementById('mapa-preguntas'),
+  btnCalificar: document.getElementById('btn-calificar'),
+  resPuntaje: document.getElementById('res-puntaje'),
+  resPorcentaje: document.getElementById('res-porcentaje'),
+  resSimples: document.getElementById('res-simples'),
+  resMultiples: document.getElementById('res-multiples'),
+  btnRevisar: document.getElementById('btn-revisar'),
+  btnReiniciar: document.getElementById('btn-reiniciar'),
+  revisionWrap: document.getElementById('revision-wrap'),
+};
+
+function iniciar(){
+  el.inicio.classList.add('hidden');
+  el.examen.classList.remove('hidden');
+  renderMapa();
+  renderPregunta();
+}
+
+function renderPregunta(){
+  const i = state.actual;
+  const q = examenData[i];
+  const seleccion = state.respuestas[i];
+
+  el.qTipo.textContent = q.multiple ? 'Selección múltiple (2 de 5)' : 'Selección simple';
+  el.qIndex.textContent = `${i+1} / ${examenData.length}`;
+  el.qTexto.textContent = q.pregunta;
+  el.qHint.classList.toggle('hidden', !q.multiple);
+
+  el.qOpciones.innerHTML = '';
+  q.opciones.forEach((texto, idx) => {
+    const li = document.createElement('li');
+    li.className = 'opcion' + (seleccion.includes(idx) ? ' selected' : '');
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = q.multiple ? 'checkbox' : 'radio';
+    input.name = 'pregunta-' + i;
+    input.checked = seleccion.includes(idx);
+    input.addEventListener('change', () => seleccionar(idx));
+    const span = document.createElement('span');
+    span.textContent = texto;
+    label.appendChild(input);
+    label.appendChild(span);
+    li.appendChild(label);
+    li.addEventListener('click', (ev) => {
+      if (ev.target.tagName !== 'INPUT') seleccionar(idx);
+    });
+    el.qOpciones.appendChild(li);
+  });
+
+  el.btnAnterior.disabled = (i === 0);
+  el.btnSiguiente.textContent = (i === examenData.length - 1) ? 'Fin ›' : 'Siguiente ›';
+  el.btnSiguiente.disabled = (i === examenData.length - 1);
+
+  actualizarProgreso();
+  actualizarMapa();
+}
+
+function seleccionar(idx){
+  const i = state.actual;
+  const q = examenData[i];
+  let sel = state.respuestas[i];
+
+  if (q.multiple){
+    const pos = sel.indexOf(idx);
+    if (pos >= 0){
+      sel.splice(pos, 1);
+    } else {
+      if (sel.length >= 2) sel.shift(); // máximo 2: descarta la más antigua
+      sel.push(idx);
+    }
+  } else {
+    sel = [idx];
+    state.respuestas[i] = sel;
+  }
+  renderPregunta();
+}
+
+function actualizarProgreso(){
+  const respondidas = state.respuestas.filter(r => r.length > 0).length;
+  el.progresoTexto.textContent = `Pregunta ${state.actual+1} / ${examenData.length}`;
+  el.progresoResp.textContent = `${respondidas} respondidas`;
+  el.progresoFill.style.width = (respondidas / examenData.length * 100) + '%';
+}
+
+function renderMapa(){
+  el.mapa.innerHTML = '';
+  examenData.forEach((_, idx) => {
+    const b = document.createElement('button');
+    b.textContent = idx + 1;
+    b.addEventListener('click', () => { state.actual = idx; renderPregunta(); window.scrollTo({top:0, behavior:'smooth'}); });
+    el.mapa.appendChild(b);
+  });
+  actualizarMapa();
+}
+
+function actualizarMapa(){
+  const botones = el.mapa.querySelectorAll('button');
+  botones.forEach((b, idx) => {
+    b.classList.toggle('current', idx === state.actual);
+    b.classList.toggle('answered', state.respuestas[idx].length > 0);
+    b.classList.remove('correct','incorrect');
+    if (state.finalizado){
+      const ok = esCorrecta(idx);
+      if (state.respuestas[idx].length > 0){
+        b.classList.add(ok ? 'correct' : 'incorrect');
+      }
+    }
+  });
+}
+
+function esCorrecta(idx){
+  const q = examenData[idx];
+  const sel = [...state.respuestas[idx]].sort();
+  const corr = [...q.correctas].sort();
+  if (sel.length !== corr.length) return false;
+  return sel.every((v,i) => v === corr[i]);
+}
+
+function calificar(){
+  state.finalizado = true;
+  let aciertosSimples = 0, aciertosMultiples = 0;
+  examenData.forEach((q, idx) => {
+    const ok = esCorrecta(idx);
+    if (idx < 25){ if (ok) aciertosSimples++; }
+    else { if (ok) aciertosMultiples++; }
+  });
+  const total = aciertosSimples + aciertosMultiples;
+  const pct = Math.round(total / examenData.length * 100);
+
+  el.resPuntaje.textContent = `${total}/${examenData.length}`;
+  el.resPorcentaje.textContent = `${pct}% de aciertos`;
+  el.resSimples.textContent = `${aciertosSimples}/25`;
+  el.resMultiples.textContent = `${aciertosMultiples}/25`;
+
+  el.examen.classList.add('hidden');
+  el.resultados.classList.remove('hidden');
+  el.revisionWrap.classList.add('hidden');
+  el.revisionWrap.innerHTML = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function construirRevision(){
+  el.revisionWrap.innerHTML = '';
+  examenData.forEach((q, idx) => {
+    const sel = state.respuestas[idx];
+    const ok = esCorrecta(idx);
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.style.marginBottom = '14px';
+
+    const meta = document.createElement('div');
+    meta.className = 'q-meta';
+    const tag = document.createElement('span');
+    tag.className = 'q-tag';
+    tag.textContent = q.multiple ? 'Selección múltiple' : 'Selección simple';
+    const markTop = document.createElement('span');
+    markTop.className = 'mark ' + (ok ? 'ok' : 'no');
+    markTop.textContent = ok ? 'Correcta' : 'Incorrecta';
+    meta.appendChild(tag);
+    meta.appendChild(markTop);
+    card.appendChild(meta);
+
+    const texto = document.createElement('div');
+    texto.className = 'q-text';
+    texto.style.fontSize = '1rem';
+    texto.textContent = q.pregunta;
+    card.appendChild(texto);
+
+    const ul = document.createElement('ul');
+    ul.className = 'opciones';
+    q.opciones.forEach((op, i) => {
+      const li = document.createElement('li');
+      li.className = 'opcion';
+      const esCorrectaOpcion = q.correctas.includes(i);
+      const fueSeleccionada = sel.includes(i);
+      if (esCorrectaOpcion) li.classList.add('correct');
+      if (fueSeleccionada && !esCorrectaOpcion) li.classList.add('incorrect');
+
+      const label = document.createElement('label');
+      label.style.cursor = 'default';
+      const span = document.createElement('span');
+      span.textContent = op;
+      label.appendChild(span);
+
+      if (fueSeleccionada || esCorrectaOpcion){
+        const m = document.createElement('span');
+        m.className = 'mark ' + (esCorrectaOpcion ? 'ok' : 'no');
+        m.textContent = esCorrectaOpcion ? (fueSeleccionada ? 'Marcada · correcta' : 'Correcta') : 'Marcada · incorrecta';
+        label.appendChild(m);
+      }
+      li.appendChild(label);
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    el.revisionWrap.appendChild(card);
+  });
+}
+
+function reiniciar(){
+  state.actual = 0;
+  state.respuestas = new Array(examenData.length).fill(null).map(() => []);
+  state.finalizado = false;
+  el.resultados.classList.add('hidden');
+  el.inicio.classList.remove('hidden');
+  el.revisionWrap.classList.add('hidden');
+  el.revisionWrap.innerHTML = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- Eventos ---------- */
+el.btnEmpezar.addEventListener('click', iniciar);
+el.btnAnterior.addEventListener('click', () => { if (state.actual>0){ state.actual--; renderPregunta(); window.scrollTo({top:0, behavior:'smooth'});} });
+el.btnSiguiente.addEventListener('click', () => { if (state.actual<examenData.length-1){ state.actual++; renderPregunta(); window.scrollTo({top:0, behavior:'smooth'});} });
+el.btnCalificar.addEventListener('click', () => {
+  const sinResponder = state.respuestas.filter(r => r.length === 0).length;
+  if (sinResponder > 0){
+    const continuar = confirm(`Tiene ${sinResponder} pregunta(s) sin responder. ¿Desea calificar de todas formas?`);
+    if (!continuar) return;
+  }
+  calificar();
+});
+el.btnRevisar.addEventListener('click', () => {
+  const oculto = el.revisionWrap.classList.contains('hidden');
+  if (oculto && el.revisionWrap.innerHTML === '') construirRevision();
+  el.revisionWrap.classList.toggle('hidden');
+  el.btnRevisar.textContent = el.revisionWrap.classList.contains('hidden') ? 'Revisar respuestas' : 'Ocultar revisión';
+});
+el.btnReiniciar.addEventListener('click', reiniciar);
+
+</script>
+</body>
+</html>
